@@ -1,5 +1,7 @@
 name: build-apk
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -9,6 +11,8 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: subosito/flutter-action@v2
         with: {channel: stable}
+      - uses: actions/cache@v4
+        with: {path: ~/.android/debug.keystore, key: test-keystore-v1}
       - run: unzip -q -o "$(ls *.zip | sort -V | tail -1)"
       - name: build
         working-directory: app
@@ -19,7 +23,10 @@ jobs:
           flutter pub get
           flutter test
           flutter build apk --release --target-platform android-arm64
-      - uses: actions/upload-artifact@v4
-        with:
-          name: malafati-apk-v2
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          cp build/app/outputs/flutter-apk/app-release.apk malafati-v2.0.0-vc6.apk
+          sha256sum malafati-v2.0.0-vc6.apk > SHA256.txt
+      - name: release
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v2.0.0-${{ github.run_number }}" malafati-v2.0.0-vc6.apk SHA256.txt CHANGELOG.txt --prerelease --title "ملفاتي 2.0.0" --notes-file CHANGELOG.txt
