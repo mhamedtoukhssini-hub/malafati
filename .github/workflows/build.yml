@@ -18,8 +18,8 @@ jobs:
           sed -i 's/android:label="malafati"/android:label="ملفاتي"/' android/app/src/main/AndroidManifest.xml
           flutter pub get
           flutter test
-          flutter build apk --debug
+          flutter build apk --release --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
-          name: malafati-apk
-          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          name: malafati-apk-v2
+          path: app/build/app/outputs/flutter-apk/app-release.apk
