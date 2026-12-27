@@ -20,13 +20,14 @@ jobs:
           flutter create --platforms=android --org ma.malafati --project-name malafati .
           cp -r android_overlay/res/. android/app/src/main/res/
           sed -i 's/android:label="malafati"/android:label="ملفاتي"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           flutter pub get
           flutter test
           flutter build apk --release --target-platform android-arm64
-          cp build/app/outputs/flutter-apk/app-release.apk malafati-v2.0.0-vc6.apk
-          sha256sum malafati-v2.0.0-vc6.apk > SHA256.txt
+          cp build/app/outputs/flutter-apk/app-release.apk malafati.apk
+          sha256sum malafati.apk > SHA256.txt
       - name: release
         working-directory: app
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v2.0.0-${{ github.run_number }}" malafati-v2.0.0-vc6.apk SHA256.txt CHANGELOG.txt --prerelease --title "ملفاتي 2.0.0" --notes-file CHANGELOG.txt
+        run: gh release create "v-${{ github.run_number }}" malafati.apk SHA256.txt CHANGELOG.txt --prerelease --title "ملفاتي" --notes-file CHANGELOG.txt
