@@ -1,0 +1,10 @@
+alter table public.items add column if not exists image text not null default '', add column if not exists attachments text not null default '';
+create table if not exists public.notifications(id uuid primary key default gen_random_uuid(), kind text not null check(kind in ('memo','news','exam','file','admin')), title text not null check(length(title) between 1 and 150), body text not null default '' check(length(body)<=500), level text not null default '', item_id uuid references public.items on delete cascade, created_at timestamptz not null default now());
+alter table public.notifications enable row level security;
+grant select on public.notifications to anon, authenticated;
+grant insert, delete on public.notifications to authenticated;
+drop policy if exists "read notifications" on public.notifications;
+create policy "read notifications" on public.notifications for select using (item_id is null or exists(select 1 from public.items i where i.id=item_id and i.published and i.publish_at<=now()));
+drop policy if exists "admin notifications" on public.notifications;
+create policy "admin notifications" on public.notifications for all to authenticated using (public.is_admin()) with check (public.is_admin());
+select 'ok' as status;
